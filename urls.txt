@@ -1,0 +1,13 @@
+MsUsuarios - http://localhost:85/api/auth/login
+MsProducto - http://localhost:86/api/producto/actualizarPrecio
+MsOperacion - http://localhost:87/api/operacion/registrar
+
+Swagger (each service):
+- Usuarios: http://localhost:85/swagger-ui.html
+- Producto: http://localhost:86/swagger-ui.html
+- Operacion: http://localhost:87/swagger-ui.html
+
+Docker compose databases:
+- MongoDB: mongodb://localhost:27019 (db: db_usuario)
+- Postgres: postgresql://localhost:5439/db_producto
+- MySQL: mysql://localhost:3309/db_operacion

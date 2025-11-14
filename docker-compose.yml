@@ -1,0 +1,108 @@
+services:
+
+  # -------------------------
+  # MONGO (MS-USUARIOS)
+  # -------------------------
+  mongo:
+    image: mongo:6
+    container_name: mongo_usuarios
+    ports:
+      - "27019:27017"
+    environment:
+      MONGO_INITDB_DATABASE: db_usuario
+    volumes:
+      - mongo_data:/data/db
+
+  # -------------------------
+  # POSTGRES (MS-PRODUCTO)
+  # -------------------------
+  postgres:
+    image: postgres:15
+    container_name: postgres_producto
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: db_producto
+    ports:
+      - "5439:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db-scripts/postgres_init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # -------------------------
+  # MYSQL (MS-OPERACION)
+  # -------------------------
+  mysql:
+    image: mysql:8
+    container_name: mysql_operacion
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: db_operacion
+    ports:
+      - "3309:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+      - ./db-scripts/mysql_init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # -------------------------
+  # MS-USUARIOS (MONGO)
+  # -------------------------
+  ms-usuarios:
+    build:
+      context: ./ms-usuarios
+      dockerfile: Dockerfile
+    container_name: ms_usuarios
+    ports:
+      - "85:85"
+    depends_on:
+      - mongo
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongo:27017/db_usuario
+      SERVER_PORT: 85
+    volumes:
+      - ./ms-usuarios/logs:/app/logs
+
+  # -------------------------
+  # MS-PRODUCTO (POSTGRES)
+  # -------------------------
+  ms-producto:
+    build:
+      context: ./ms-producto
+      dockerfile: Dockerfile
+    container_name: ms_producto
+    ports:
+      - "86:86"
+    depends_on:
+      - postgres
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/db_producto
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SERVER_PORT: 86
+    volumes:
+      - ./ms-producto/logs:/app/logs
+
+  # -------------------------
+  # MS-OPERACION (MYSQL)
+  # -------------------------
+  ms-operacion:
+    build:
+      context: ./ms-operacion
+      dockerfile: Dockerfile
+    container_name: ms_operacion
+    ports:
+      - "87:87"
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/db_operacion?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: root
+      SERVER_PORT: 87
+    volumes:
+      - ./ms-operacion/logs:/app/logs
+
+volumes:
+  mongo_data:
+  pgdata:
+  mysqldata:
